@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>技术栈试题库</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#f5f7fa;--card:#fff;--text:#1a1a2e;--text2:#555;--border:#e2e8f0;
+  --primary:#4f46e5;--primary-light:#eef2ff;--tag-bg:#f1f5f9;--shadow:0 1px 3px rgba(0,0,0,.08);
+  --sidebar-w:240px;--radius:8px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#0f172a;--card:#1e293b;--text:#e2e8f0;--text2:#94a3b8;--border:#334155;
+    --primary:#818cf8;--primary-light:#1e1b4b;--tag-bg:#334155;--shadow:0 1px 3px rgba(0,0,0,.3);
+  }
+}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei","Helvetica Neue",sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+.layout{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:var(--sidebar-w);background:var(--card);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto}
+.sidebar h2{padding:16px 16px 8px;font-size:14px;color:var(--text2);font-weight:600;letter-spacing:.5px}
+.sidebar .logo{padding:16px;font-size:18px;font-weight:700;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.cat-list{list-style:none;padding:0 8px}
+.cat-item{padding:8px 12px;border-radius:var(--radius);cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:14px;transition:background .15s}
+.cat-item:hover{background:var(--primary-light)}
+.cat-item.active{background:var(--primary-light);color:var(--primary);font-weight:600}
+.cat-item .count{background:var(--tag-bg);padding:1px 8px;border-radius:12px;font-size:12px;color:var(--text2)}
+.tag-cloud{padding:12px 16px;display:flex;flex-wrap:wrap;gap:6px}
+.tag-chip{padding:2px 10px;border-radius:12px;font-size:12px;background:var(--tag-bg);color:var(--text2);cursor:pointer;transition:all .15s;border:1px solid transparent}
+.tag-chip:hover,.tag-chip.active{background:var(--primary-light);color:var(--primary);border-color:var(--primary)}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.toolbar{padding:12px 20px;background:var(--card);border-bottom:1px solid var(--border);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.search-box{flex:1;min-width:200px;position:relative}
+.search-box input{width:100%;padding:8px 12px 8px 36px;border:1px solid var(--border);border-radius:var(--radius);font-size:14px;background:var(--bg);color:var(--text);outline:none;transition:border .15s}
+.search-box input:focus{border-color:var(--primary)}
+.search-box::before{content:"🔍";position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:14px}
+.btn{padding:8px 16px;border-radius:var(--radius);border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-size:13px;transition:all .15s;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--primary);color:var(--primary)}
+.btn-primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+.btn-primary:hover{opacity:.9}
+.content{flex:1;overflow-y:auto;padding:20px}
+.stats{padding:0 20px 8px;font-size:13px;color:var(--text2)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;cursor:pointer;transition:all .2s;box-shadow:var(--shadow)}
+.card:hover{border-color:var(--primary);transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.1)}
+.card h3{font-size:15px;margin-bottom:8px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .meta{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.card .cat-badge{font-size:12px;padding:1px 8px;border-radius:4px;background:var(--primary-light);color:var(--primary)}
+.card .diff{font-size:12px;color:var(--text2)}
+.card .preview{font-size:13px;color:var(--text2);line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card .tags{margin-top:8px;display:flex;gap:4px;flex-wrap:wrap}
+.card .tags span{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--tag-bg);color:var(--text2)}
+.pagination{display:flex;justify-content:center;gap:8px;padding:20px;align-items:center}
+.pagination button{padding:6px 12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--card);color:var(--text);cursor:pointer;font-size:13px}
+.pagination button:disabled{opacity:.4;cursor:default}
+.pagination button.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.pagination span{font-size:13px;color:var(--text2)}
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;justify-content:center;align-items:flex-start;padding:40px 20px;z-index:100;overflow-y:auto}
+.modal-overlay.show{display:flex}
+.modal{background:var(--card);border-radius:12px;width:100%;max-width:860px;max-height:calc(100vh - 80px);overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.modal-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--card);z-index:1}
+.modal-header h2{font-size:18px;flex:1;margin-right:12px}
+.modal-close{width:32px;height:32px;border:none;background:var(--tag-bg);border-radius:50%;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;color:var(--text)}
+.modal-body{padding:20px}
+.modal-body .md-content{font-size:14px;line-height:1.8}
+.modal-body .md-content h1,.modal-body .md-content h2,.modal-body .md-content h3{margin:16px 0 8px;font-weight:600}
+.modal-body .md-content pre{background:var(--bg);padding:12px;border-radius:var(--radius);overflow-x:auto;font-size:13px;margin:12px 0}
+.modal-body .md-content code{background:var(--tag-bg);padding:1px 4px;border-radius:3px;font-size:13px}
+.modal-body .md-content pre code{background:none;padding:0}
+.modal-body .md-content table{border-collapse:collapse;width:100%;margin:12px 0}
+.modal-body .md-content th,.modal-body .md-content td{border:1px solid var(--border);padding:8px 12px;text-align:left;font-size:13px}
+.modal-body .md-content th{background:var(--tag-bg)}
+.modal-body .md-content blockquote{border-left:3px solid var(--primary);padding:8px 16px;margin:12px 0;color:var(--text2);background:var(--primary-light)}
+.followup-item{padding:10px 12px;margin:6px 0;border-left:3px solid var(--primary);background:var(--primary-light);border-radius:0 var(--radius) var(--radius) 0;cursor:pointer;transition:all .15s}
+.followup-item:hover{background:var(--tag-bg)}
+.followup-item .fu-prompt{font-size:14px;font-weight:500;margin-bottom:4px}
+.followup-item .fu-answer{font-size:13px;color:var(--text2);display:none}
+.followup-item.expanded .fu-answer{display:block}
+.followup-item .fu-children{margin-left:16px;border-left:2px solid var(--border);padding-left:8px}
+.related-item{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;margin:4px;border-radius:var(--radius);background:var(--tag-bg);font-size:13px;cursor:pointer;transition:all .15s}
+.related-item:hover{background:var(--primary-light);color:var(--primary)}
+.repo-item{padding:10px 12px;margin:6px 0;border:1px solid var(--border);border-radius:var(--radius);font-size:13px}
+.repo-item a{color:var(--primary);text-decoration:none}
+.repo-item a:hover{text-decoration:underline}
+.repo-item .repo-stars{color:#f59e0b;margin-left:8px}
+.code-runner{position:relative;margin:12px 0}
+.code-runner .run-btn{position:absolute;top:4px;right:4px;padding:4px 12px;border-radius:4px;border:none;background:#22c55e;color:#fff;font-size:12px;cursor:pointer;opacity:.8;transition:opacity .15s;z-index:1}
+.code-runner .run-btn:hover{opacity:1}
+.code-runner .run-btn:disabled{background:#94a3b8;cursor:wait}
+.code-runner .run-output{margin-top:4px;padding:8px 12px;border-radius:0 0 var(--radius) var(--radius);font-size:12px;font-family:monospace;white-space:pre-wrap;max-height:200px;overflow-y:auto;line-height:1.5}
+.code-runner .run-output.success{background:#f0fdf4;color:#166534;border:1px solid #bbf7d0}
+.code-runner .run-output.error{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
+@media(prefers-color-scheme:dark){
+  .code-runner .run-output.success{background:#052e16;color:#86efac;border-color:#166534}
+  .code-runner .run-output.error{background:#450a0a;color:#fca5a5;border-color:#991b1b}
+}
+.review-panel{margin-top:12px;padding:16px;border:1px solid var(--border);border-radius:var(--radius);background:var(--card)}
+.review-panel h4{margin:0 0 8px;font-size:14px}
+.review-score{display:flex;align-items:center;gap:12px;margin:12px 0}
+.review-score .score-num{font-size:32px;font-weight:700;line-height:1}
+.review-score .score-num.high{color:#22c55e}
+.review-score .score-num.mid{color:#f59e0b}
+.review-score .score-num.low{color:#ef4444}
+.review-breakdown{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.review-breakdown .dim{padding:4px 10px;border-radius:12px;font-size:12px;background:var(--tag-bg);color:var(--text2)}
+.review-issue{padding:6px 10px;margin:4px 0;border-radius:4px;font-size:12px;display:flex;align-items:flex-start;gap:6px}
+.review-issue.error{background:#fef2f2;color:#991b1b}
+.review-issue.warning{background:#fffbeb;color:#92400e}
+.review-issue.suggestion{background:#eff6ff;color:#1e40af}
+.review-issue.info{background:#f0fdf4;color:#166534}
+.review-issue .line-num{font-weight:600;white-space:nowrap}
+@media(prefers-color-scheme:dark){
+  .review-issue.error{background:#450a0a;color:#fca5a5}
+  .review-issue.warning{background:#451a03;color:#fcd34d}
+  .review-issue.suggestion{background:#1e1b4b;color:#93c5fd}
+  .review-issue.info{background:#052e16;color:#86efac}
+}
+.modal-meta{display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+/* Import modal */
+.import-form{padding:20px}
+.import-form label{display:block;margin-bottom:8px;font-size:14px;font-weight:500}
+.import-form select,.import-form input[type=file]{width:100%;padding:8px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);color:var(--text);font-size:14px;margin-bottom:16px}
+.import-form .radio-group{display:flex;gap:16px;margin-bottom:16px}
+.import-form .radio-group label{display:flex;align-items:center;gap:6px;font-weight:400;cursor:pointer}
+.empty{text-align:center;padding:60px 20px;color:var(--text2)}
+.empty p{font-size:15px;margin-bottom:8px}
+/* Edit modal */
+.edit-form{padding:20px}
+.edit-form label{display:block;margin-bottom:4px;font-size:14px;font-weight:500}
+.edit-form input,.edit-form textarea,.edit-form select{width:100%;padding:8px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);color:var(--text);font-size:14px;margin-bottom:12px}
+.edit-form textarea{min-height:200px;font-family:monospace;resize:vertical}
+.modal-footer{padding:12px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="logo">📚 技术栈试题库</div>
+    <h2>分类</h2>
+    <ul class="cat-list" id="catList"></ul>
+    <h2>标签</h2>
+    <div class="tag-cloud" id="tagCloud"></div>
+    <h2>📦 源码仓库</h2>
+    <ul class="cat-list" id="repoList" style="font-size:13px"></ul>
+  </aside>
+  <main class="main">
+    <div class="toolbar">
+      <div id="activeFilter" style="display:none;padding:4px 12px;border-radius:16px;background:var(--primary-light);color:var(--primary);font-size:13px;cursor:pointer;white-space:nowrap" onclick="clearCategoryFilter()" title="点击清除筛选"></div>
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="搜索关键词... (redis, kafka, 日志, 大宽表...)">
+      </div>
+      <button class="btn" onclick="showImportModal()">📥 导入</button>
+      <button class="btn" onclick="exportData('md')">📄 导出MD</button>
+      <button class="btn" onclick="exportData('json')">📋 导出JSON</button>
+      <button class="btn" onclick="showPlayground()">🖥️ 代码沙箱</button>
+      <button class="btn" onclick="toggleChatbot()">🤖 智能问答</button>
+      <button class="btn" onclick="showLlmSettings()">⚙️ AI设置</button>
+      <button class="btn btn-primary" onclick="showEditModal()">+ 新建题目</button>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="content">
+      <div class="cards" id="cardList"></div>
+      <div class="pagination" id="pagination"></div>
+    </div>
+  </main>
+</div>
+
+<!-- Detail Modal -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="detailTitle"></h2>
+      <button class="modal-close" onclick="closeModal('detailModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-meta" id="detailMeta"></div>
+      <div class="md-content" id="detailContent"></div>
+      <div id="followupsSection" style="margin-top:20px;border-top:1px solid var(--border);padding-top:16px;display:none">
+        <h3 style="font-size:15px;margin-bottom:12px">🔗 追问链</h3>
+        <div id="followupsList"></div>
+        <div style="margin-top:8px"><button class="btn" onclick="showAddFollowup()">+ 添加追问</button></div>
+      </div>
+      <div id="relatedSection" style="margin-top:20px;border-top:1px solid var(--border);padding-top:16px;display:none">
+        <h3 style="font-size:15px;margin-bottom:12px">📎 相关题目</h3>
+        <div id="relatedList"></div>
+      </div>
+      <div id="reposSection" style="margin-top:20px;border-top:1px solid var(--border);padding-top:16px;display:none">
+        <h3 style="font-size:15px;margin-bottom:12px">📦 关联源码</h3>
+        <div id="reposList"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="editQuestion(currentQuestionId)">编辑</button>
+      <button class="btn" style="color:#e53e3e" onclick="deleteQuestion(currentQuestionId)">删除</button>
+    </div>
+  </div>
+</div>
+
+<!-- Import Modal -->
+<div class="modal-overlay" id="importModal">
+  <div class="modal" style="max-width:500px">
+    <div class="modal-header">
+      <h2>导入 Markdown 文件</h2>
+      <button class="modal-close" onclick="closeModal('importModal')">&times;</button>
+    </div>
+    <div class="import-form">
+      <label>选择文件</label>
+      <input type="file" id="importFile" accept=".md,.markdown,.txt">
+      <label>导入模式</label>
+      <div class="radio-group">
+        <label><input type="radio" name="importMode" value="whole" checked> 整篇导入</label>
+        <label><input type="radio" name="importMode" value="sections"> 按章节拆分</label>
+      </div>
+      <label>指定分类 (可选)</label>
+      <select id="importCategory"><option value="">自动识别</option></select>
+      <button class="btn btn-primary" onclick="doImport()" style="width:100%">开始导入</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit/Create Modal -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal" style="max-width:700px">
+    <div class="modal-header">
+      <h2 id="editModalTitle">新建题目</h2>
+      <button class="modal-close" onclick="closeModal('editModal')">&times;</button>
+    </div>
+    <div class="edit-form">
+      <input type="hidden" id="editId">
+      <label>标题</label>
+      <input type="text" id="editTitle" placeholder="题目标题">
+      <label>分类</label>
+      <select id="editCategory"><option value="">未分类</option></select>
+      <label>难度</label>
+      <select id="editDifficulty">
+        <option value="0">未分级</option>
+        <option value="1">基础</option>
+        <option value="2">中级</option>
+        <option value="3">高级</option>
+      </select>
+      <label>标签 (逗号分隔)</label>
+      <input type="text" id="editTags" placeholder="redis, 缓存, 高可用">
+      <label>内容 (Markdown)</label>
+      <textarea id="editContent" placeholder="支持 Markdown 格式..."></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('editModal')">取消</button>
+      <button class="btn btn-primary" onclick="saveQuestion()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Repo Detail Modal -->
+<div class="modal-overlay" id="repoModal">
+  <div class="modal" style="max-width:600px">
+    <div class="modal-header">
+      <h2>📦 源码仓库详情</h2>
+      <button class="modal-close" onclick="closeModal('repoModal')">&times;</button>
+    </div>
+    <div class="modal-body" id="repoDetailContent"></div>
+  </div>
+</div>
+
+<!-- Code Playground Modal -->
+<div class="modal-overlay" id="playgroundModal">
+  <div class="modal" style="max-width:900px;height:80vh;display:flex;flex-direction:column">
+    <div class="modal-header">
+      <h2>🖥️ 代码沙箱</h2>
+      <div style="display:flex;gap:8px;align-items:center">
+        <select id="pgLang" style="padding:6px 10px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);color:var(--text);font-size:13px">
+          <option value="python">Python</option>
+          <option value="javascript">JavaScript</option>
+          <option value="typescript">TypeScript</option>
+          <option value="c">C</option>
+          <option value="cpp">C++</option>
+          <option value="bash">Bash</option>
+        </select>
+        <label style="display:flex;align-items:center;gap:4px;font-size:12px;color:var(--text2);cursor:pointer" title="安全模式：unshare namespace 隔离 + cgroup 资源限制">
+          <input type="checkbox" id="pgSecure"> 🔒 安全模式
+        </label>
+        <button class="btn btn-primary" onclick="runPlayground()">▶ 运行</button>
+        <button class="btn" onclick="reviewPlayground()" style="background:#8b5cf6;color:#fff">🔍 审查</button>
+        <button class="modal-close" onclick="closeModal('playgroundModal')">&times;</button>
+      </div>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;overflow:hidden;padding:0 20px 20px">
+      <textarea id="pgCode" style="flex:1;min-height:200px;padding:12px;font-family:'Fira Code',monospace;font-size:13px;border:1px solid var(--border);border-radius:var(--radius) var(--radius) 0 0;background:var(--bg);color:var(--text);resize:none;outline:none;tab-size:4" placeholder="在这里写代码..."></textarea>
+      <div style="padding:4px 12px;background:var(--tag-bg);font-size:11px;color:var(--text2);display:flex;justify-content:space-between">
+        <span>stdin (可选):</span>
+        <span id="pgStatus"></span>
+      </div>
+      <textarea id="pgStdin" style="height:40px;padding:8px 12px;font-family:monospace;font-size:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);resize:none;outline:none" placeholder="标准输入 (可留空)"></textarea>
+      <div id="pgOutput" style="min-height:80px;max-height:200px;overflow-y:auto;padding:12px;font-family:monospace;font-size:13px;white-space:pre-wrap;border:1px solid var(--border);border-radius:0 0 var(--radius) var(--radius);background:var(--bg);color:var(--text2)">点击“运行”执行代码</div>
+      <div id="pgReview" style="display:none"></div>
+    </div>
+  </div>
+</div>
+
+<!-- LLM Settings Modal -->
+<div class="modal-overlay" id="llmModal">
+  <div class="modal" style="max-width:650px">
+    <div class="modal-header">
+      <h2>⚙️ AI 服务配置</h2>
+      <button class="modal-close" onclick="closeModal('llmModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div id="llmList" style="margin-bottom:16px"></div>
+      <div style="border:1px solid var(--border);border-radius:var(--radius);padding:16px">
+        <h3 style="font-size:14px;margin-bottom:12px">添加/编辑 AI 服务</h3>
+        <input type="hidden" id="llmId">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+          <div>
+            <label style="font-size:12px;color:var(--text2)">名称</label>
+            <input id="llmName" placeholder="如: Claude Sonnet" style="width:100%;padding:6px 10px;border:1px solid var(--border);border-radius:4px;background:var(--bg);color:var(--text);font-size:13px">
+          </div>
+          <div>
+            <label style="font-size:12px;color:var(--text2)">类型</label>
+            <select id="llmType" onchange="toggleAzureFields()" style="width:100%;padding:6px 10px;border:1px solid var(--border);border-radius:4px;background:var(--bg);color:var(--text);font-size:13px">
+              <option value="openai_compat">OpenAI 兼容</option>
+              <option value="azure_openai">Azure OpenAI</option>
+              <option value="anthropic">Anthropic</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-bottom:8px">
+          <div>
+            <label style="font-size:12px;color:var(--text2)">Base URL / Endpoint</label>
+            <input id="llmUrl" placeholder="https://api.example.com" style="width:100%;padding:6px 10px;border:1px solid var(--border);border-radius:4px;background:var(--bg);color:var(--text);font-size:13px">
+          </div>
+          <div>
+            <label style="font-size:12px;color:var(--text2)">模型</label>
+            <input id="llmModel" placeholder="claude-sonnet-4-6" style="width:100%;padding:6px 10px;border:1px solid var(--border);border-radius:4px;background:var(--bg);color:var(--text);font-size:13px">
+          </div>
+        </div>
+        <div style="margin-bottom:8px">
+          <label style="font-size:12px;color:var(--text2)">API Key</label>
+          <input id="llmKey" type="password" placeholder="sk-..." style="width:100%;pad:6px 10px;border:1px solid var(--border);border-radius:4px;background:var(--bg);color:var(--text);font-size:13px">
+        </div>
+        <div id="azureFields" style="display:none;margin-bottom:8px">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div>
+              <label style="font-size:12px;color:var(--text2)">Azure Deployment</label>
+              <input id="llmAzureDeploy" placeholder="gpt-5.2-chat" style="width:100%;padding:6px 10px;border:1px solid var(--border);border-radius:4px;background:var(--bg);color:var(--text);font-size:13px">
+            </div>
+            <div>
+              <label style="font-size:12px;color:var(--text2)">API Version</label>
+              <input id="llmAzureVer" placeholder="2025-04-01-preview" value="2025-04-01-preview" style="width:100%;padding:6px 10px;border:1px solid var(--border);border-radius:4px;background:var(--bg);color:var(--text);font-size:13px">
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <label style="font-size:12px;color:var(--text2);display:flex;align-items:center;gap:4px"><input type="checkbox" id="llmDefault"> 设为默认</label>
+          <span style="flex:1"></span>
+          <button class="btn" onclick="saveLlmProvider()" style="background:var(--primary);color:#fff">保存</button>
+          <button class="btn" onclick="clearLlmForm()">清空</button>
+        </div>
+        <div id="llmStatus" style="margin-top:8px;font-size:12px;color:var(--text2)"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script>
+// --- State ---
+let state = { q: '', categoryId: null, tag: null, page: 1, limit: 20 };
+let currentQuestionId = null;
+let categories = [];
+
+// --- API ---
+async function api(path, opts) {
+  const res = await fetch(path, opts);
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+// --- Init ---
+async function init() {
+  await Promise.all([loadCategories(), loadTags(), loadRepoList()]);
+  await loadQuestions();
+}
+
+async function loadCategories() {
+  categories = await api('/api/categories');
+  const list = document.getElementById('catList');
+  let html = `<li class="cat-item ${!state.categoryId ? 'active' : ''}" onclick="filterCategory(null)">
+    <span>全部</span><span class="count">${categories.reduce((s, c) => s + c.question_count, 0)}</span></li>`;
+  for (const c of categories) {
+    html += `<li class="cat-item ${state.categoryId == c.id ? 'active' : ''}" onclick="filterCategory(${c.id})">
+      <span>${c.name}</span><span class="count">${c.question_count}</span></li>`;
+  }
+  list.innerHTML = html;
+  // Populate category selects
+  for (const sel of ['importCategory', 'editCategory']) {
+    const el = document.getElementById(sel);
+    el.innerHTML = '<option value="">未分类</option>' + categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+  }
+}
+
+async function loadTags() {
+  const tags = await api('/api/categories/tags');
+  const cloud = document.getElementById('tagCloud');
+  cloud.innerHTML = tags.filter(t => t.usage_count > 0).map(t =>
+    `<span class="tag-chip ${state.tag === t.name ? 'active' : ''}" onclick="filterTag('${t.name}')">${t.name} (${t.usage_count})</span>`
+  ).join('');
+}
+
+async function loadRepoList() {
+  const repos = await api('/api/repos');
+  const list = document.getElementById('repoList');
+  if (!repos.length) { list.innerHTML = '<li style="padding:8px 12px;color:var(--text2);font-size:12px">暂无仓库</li>'; return; }
+  list.innerHTML = repos.map(r => `
+    <li class="cat-item" style="font-size:12px" onclick="showRepoDetail(${r.id})">
+      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.name)}</span>
+      <span class="count" style="font-size:11px">⭐${r.stars >= 1000 ? Math.round(r.stars/1000)+'k' : r.stars}</span>
+    </li>
+  `).join('');
+}
+
+async function showRepoDetail(id) {
+  const repo = await api(`/api/repos/${id}`);
+  const diffLabels = ['未分级', '基础', '中级', '高级'];
+  let html = `<h3 style="margin-bottom:12px">${esc(repo.name)}</h3>`;
+  html += `<p style="color:var(--text2);font-size:13px;margin-bottom:8px">${esc(repo.description || '')}</p>`;
+  html += `<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px;font-size:13px">`;
+  html += `<span>⭐ ${repo.stars.toLocaleString()}</span>`;
+  if (repo.language) html += `<span>💻 ${esc(repo.language)}</span>`;
+  if (repo.category_name) html += `<span class="cat-badge">${esc(repo.category_name)}</span>`;
+  html += `</div>`;
+  html += `<p style="font-size:13px"><a href="${esc(repo.github_url)}" target="_blank" style="color:var(--primary)">🔗 GitHub 仓库</a></p>`;
+  if (repo.key_modules) html += `<div style="margin-top:12px"><strong style="font-size:13px">核心模块：</strong><p style="font-size:13px;color:var(--text2)">${esc(repo.key_modules)}</p></div>`;
+  if (repo.notes) html += `<div style="margin-top:8px"><strong style="font-size:13px">面试考点：</strong><p style="font-size:13px;color:var(--text2)">${esc(repo.notes)}</p></div>`;
+  if (repo.linked_questions && repo.linked_questions.length) {
+    html += `<div style="margin-top:12px"><strong style="font-size:13px">关联题目：</strong><div style="margin-top:6px">`;
+    html += repo.linked_questions.map(q => `<span class="related-item" onclick="closeModal('repoModal');showDetail(${q.id})">${esc(q.title)}</span>`).join('');
+    html += `</div></div>`;
+  }
+  document.getElementById('repoDetailContent').innerHTML = html;
+  document.getElementById('repoModal').classList.add('show');
+}
+
+async function loadQuestions() {
+  const params = new URLSearchParams();
+  if (state.q) params.set('q', state.q);
+  if (state.categoryId) params.set('category_id', state.categoryId);
+  if (state.tag) params.set('tag', state.tag);
+  params.set('page', state.page);
+  params.set('limit', state.limit);
+
+  const data = await api(`/api/questions?${params}`);
+  renderCards(data);
+  renderPagination(data);
+  renderStats(data);
+}
+
+function renderCards(data) {
+  const el = document.getElementById('cardList');
+  if (!data.questions.length) {
+    el.innerHTML = '<div class="empty"><p>暂无题目</p><p>点击"导入"或"新建题目"开始</p></div>';
+    return;
+  }
+  const diffLabels = ['', '基础', '中级', '高级'];
+  el.innerHTML = data.questions.map(q => `
+    <div class="card" onclick="showDetail(${q.id})">
+      <h3>${esc(q.title)}</h3>
+      <div class="meta">
+        ${q.category_name ? `<span class="cat-badge">${esc(q.category_name)}</span>` : ''}
+        ${q.difficulty ? `<span class="diff">${diffLabels[q.difficulty]}</span>` : ''}
+      </div>
+      <div class="preview">${esc(q.preview)}</div>
+      ${q.tags.length ? `<div class="tags">${q.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+function renderPagination(data) {
+  const el = document.getElementById('pagination');
+  if (data.totalPages <= 1) { el.innerHTML = ''; return; }
+  let html = `<button ${data.page <= 1 ? 'disabled' : ''} onclick="goPage(${data.page - 1})">上一页</button>`;
+  for (let i = 1; i <= data.totalPages; i++) {
+    if (data.totalPages > 7 && Math.abs(i - data.page) > 2 && i !== 1 && i !== data.totalPages) {
+      if (i === 2 || i === data.totalPages - 1) html += '<span>...</span>';
+      continue;
+    }
+    html += `<button class="${i === data.page ? 'active' : ''}" onclick="goPage(${i})">${i}</button>`;
+  }
+  html += `<button ${data.page >= data.totalPages ? 'disabled' : ''} onclick="goPage(${data.page + 1})">下一页</button>`;
+  el.innerHTML = html;
+}
+
+function renderStats(data) {
+  const parts = [`共 ${data.total} 题`];
+  if (state.categoryId) {
+    const cat = categories.find(c => c.id == state.categoryId);
+    if (cat) parts.push(`分类: ${cat.name}`);
+  }
+  if (state.tag) parts.push(`标签: ${state.tag}`);
+  if (state.q) parts.push(`搜索: "${state.q}"`);
+  document.getElementById('stats').textContent = parts.join(' | ');
+}
+
+// --- Filters ---
+function filterCategory(id) {
+  state.categoryId = id;
+  state.tag = null;  // 切分类时清除标签筛选
+  state.page = 1;
+  updateSearchPlaceholder();
+  loadQuestions();
+  loadCategories();
+  loadTags();
+}
+
+function updateSearchPlaceholder() {
+  const input = document.getElementById('searchInput');
+  const chip = document.getElementById('activeFilter');
+  if (state.categoryId) {
+    const cat = categories.find(c => c.id == state.categoryId);
+    input.placeholder = cat ? `在「${cat.name}」中搜索...` : '搜索关键词...';
+    chip.textContent = cat ? `📌 ${cat.name} ×` : '';
+    chip.style.display = cat ? 'inline-block' : 'none';
+  } else {
+    input.placeholder = '搜索关键词... (redis, kafka, 日志, 大宽表...)';
+    chip.style.display = 'none';
+  }
+}
+
+function clearCategoryFilter() {
+  state.categoryId = null;
+  state.page = 1;
+  updateSearchPlaceholder();
+  loadQuestions();
+  loadCategories();
+  loadTags();
+}
+
+function filterTag(name) {
+  state.tag = state.tag === name ? null : name;
+  state.page = 1;
+  loadQuestions();
+  loadTags();
+  loadCategories();
+}
+
+function goPage(p) { state.page = p; loadQuestions(); }
+
+// --- Search ---
+let searchTimer;
+document.getElementById('searchInput').addEventListener('input', (e) => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    state.q = e.target.value.trim();
+    state.page = 1;
+    loadQuestions();
+  }, 300);
+});
+
+// --- Detail ---
+async function showDetail(id) {
+  currentQuestionId = id;
+  const q = await api(`/api/questions/${id}`);
+  document.getElementById('detailTitle').textContent = q.title;
+  const diffLabels = ['未分级', '基础', '中级', '高级'];
+  let meta = '';
+  if (q.category_name) meta += `<span class="cat-badge">${esc(q.category_name)}</span>`;
+  meta += `<span class="diff">${diffLabels[q.difficulty]}</span>`;
+  if (q.tags.length) meta += q.tags.map(t => `<span class="tag-chip">${esc(t)}</span>`).join('');
+  document.getElementById('detailMeta').innerHTML = meta;
+  document.getElementById('detailContent').innerHTML = marked.parse(q.content);
+  // Add run buttons to code blocks
+  addRunButtons();
+  document.getElementById('detailModal').classList.add('show');
+
+  // Load followups
+  loadFollowups(id);
+  // Load related questions
+  loadRelated(id);
+  // Load linked repos
+  loadRepos(id);
+}
+
+async function loadFollowups(questionId) {
+  const section = document.getElementById('followupsSection');
+  const list = document.getElementById('followupsList');
+  try {
+    const followups = await api(`/api/followups/${questionId}`);
+    if (followups.length === 0) { section.style.display = 'none'; return; }
+    section.style.display = 'block';
+    list.innerHTML = renderFollowupTree(followups);
+  } catch { section.style.display = 'none'; }
+}
+
+function renderFollowupTree(items) {
+  return items.map(f => `
+    <div class="followup-item" onclick="this.classList.toggle('expanded');event.stopPropagation()">
+      <div class="fu-prompt">💬 ${esc(f.prompt)}</div>
+      <div class="fu-answer">${f.answer ? marked.parse(f.answer) : '<em>暂无参考答案</em>'}</div>
+      ${f.children && f.children.length ? `<div class="fu-children">${renderFollowupTree(f.children)}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+async function showAddFollowup() {
+  const prompt = window.prompt('输入追问内容:');
+  if (!prompt) return;
+  const answer = window.prompt('输入参考答案 (可留空):') || '';
+  await api(`/api/followups/${currentQuestionId}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt, answer })
+  });
+  loadFollowups(currentQuestionId);
+}
+
+async function loadRelated(questionId) {
+  const section = document.getElementById('relatedSection');
+  const list = document.getElementById('relatedList');
+  try {
+    const related = await api(`/api/relations/${questionId}`);
+    if (related.length === 0) {
+      // Show suggestions instead
+      const suggestions = await api(`/api/relations/${questionId}/suggest`);
+      if (suggestions.length === 0) { section.style.display = 'none'; return; }
+      section.style.display = 'block';
+      list.innerHTML = '<div style="font-size:12px;color:var(--text2);margin-bottom:8px">推荐关联：</div>' +
+        suggestions.map(s => `
+          <span class="related-item" onclick="addRelation(${questionId},${s.id});event.stopPropagation()">
+            ${s.category_name ? `<span class="cat-badge" style="font-size:11px">${esc(s.category_name)}</span>` : ''}
+            ${esc(s.title)}
+            <span style="font-size:11px;color:var(--text2)">(${s.shared_tags} 共同标签)</span>
+            <span style="color:var(--primary);font-size:11px">+ 关联</span>
+          </span>
+        `).join('');
+      return;
+    }
+    section.style.display = 'block';
+    list.innerHTML = related.map(r => `
+      <span class="related-item" onclick="showDetail(${r.id});event.stopPropagation()">
+        ${r.category_name ? `<span class="cat-badge" style="font-size:11px">${esc(r.category_name)}</span>` : ''}
+        ${esc(r.title)}
+      </span>
+    `).join('');
+  } catch { section.style.display = 'none'; }
+}
+
+async function addRelation(questionId, relatedId) {
+  await api('/api/relations', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ question_id: questionId, related_id: relatedId })
+  });
+  loadRelated(questionId);
+}
+
+async function loadRepos(questionId) {
+  const section = document.getElementById('reposSection');
+  const list = document.getElementById('reposList');
+  try {
+    // For now, check if question has linked repos via the question detail
+    // We'll use a simple approach: fetch all repos and filter
+    section.style.display = 'none'; // Will show when repos are linked
+  } catch { section.style.display = 'none'; }
+}
+
+// --- Edit/Create ---
+function showEditModal(q) {
+  document.getElementById('editModalTitle').textContent = q ? '编辑题目' : '新建题目';
+  document.getElementById('editId').value = q ? q.id : '';
+  document.getElementById('editTitle').value = q ? q.title : '';
+  document.getElementById('editCategory').value = q ? (q.category_id || '') : '';
+  document.getElementById('editDifficulty').value = q ? q.difficulty : 0;
+  document.getElementById('editTags').value = q ? q.tags.join(', ') : '';
+  document.getElementById('editContent').value = q ? q.content : '';
+  document.getElementById('editModal').classList.add('show');
+}
+
+async function editQuestion(id) {
+  closeModal('detailModal');
+  const q = await api(`/api/questions/${id}`);
+  showEditModal(q);
+}
+
+async function saveQuestion() {
+  const id = document.getElementById('editId').value;
+  const body = {
+    title: document.getElementById('editTitle').value,
+    content: document.getElementById('editContent').value,
+    category_id: document.getElementById('editCategory').value || null,
+    difficulty: Number(document.getElementById('editDifficulty').value),
+    tags: document.getElementById('editTags').value.split(',').map(s => s.trim()).filter(Boolean),
+  };
+  if (!body.title || !body.content) return alert('标题和内容不能为空');
+  if (id) {
+    await api(`/api/questions/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  } else {
+    await api('/api/questions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  }
+  closeModal('editModal');
+  await Promise.all([loadQuestions(), loadCategories(), loadTags()]);
+}
+
+async function deleteQuestion(id) {
+  if (!confirm('确定删除这道题目？')) return;
+  await api(`/api/questions/${id}`, { method: 'DELETE' });
+  closeModal('detailModal');
+  await Promise.all([loadQuestions(), loadCategories(), loadTags()]);
+}
+
+// --- Import ---
+function showImportModal() { document.getElementById('importModal').classList.add('show'); }
+
+async function doImport() {
+  const file = document.getElementById('importFile').files[0];
+  if (!file) return alert('请选择文件');
+  const mode = document.querySelector('input[name=importMode]:checked').value;
+  const catId = document.getElementById('importCategory').value;
+  const form = new FormData();
+  form.append('file', file);
+  form.append('mode', mode);
+  if (catId) form.append('category_id', catId);
+  const res = await api('/api/import', { method: 'POST', body: form });
+  alert(`导入成功！共导入 ${res.imported} 道题目`);
+  closeModal('importModal');
+  await Promise.all([loadQuestions(), loadCategories(), loadTags()]);
+}
+
+// --- Export ---
+function exportData(format) {
+  const params = new URLSearchParams();
+  params.set('format', format);
+  if (state.categoryId) params.set('category_id', state.categoryId);
+  if (state.tag) params.set('tag', state.tag);
+  window.open(`/api/export?${params}`, '_blank');
+}
+
+// --- Utils ---
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+// --- Playground ---
+function showPlayground() {
+  document.getElementById('pgCode').value = '';
+  document.getElementById('pgStdin').value = '';
+  document.getElementById('pgOutput').textContent = '点击"运行"执行代码';
+  document.getElementById('pgOutput').style.color = 'var(--text2)';
+  document.getElementById('pgStatus').textContent = '';
+  document.getElementById('playgroundModal').classList.add('show');
+  document.getElementById('pgCode').focus();
+}
+
+async function runPlayground() {
+  const code = document.getElementById('pgCode').value;
+  const language = document.getElementById('pgLang').value;
+  const stdin = document.getElementById('pgStdin').value;
+  const secure = document.getElementById('pgSecure').checked;
+  const output = document.getElementById('pgOutput');
+  const status = document.getElementById('pgStatus');
+
+  if (!code.trim()) { output.textContent = '请输入代码'; return; }
+
+  status.textContent = secure ? '🔒 安全模式运行中...' : '⏳ 运行中...';
+  output.textContent = '';
+  output.style.color = 'var(--text2)';
+
+  const start = Date.now();
+  try {
+    const body = { code, language, stdin };
+    if (secure) body.mode = 'secure';
+    const res = await fetch('/api/sandbox/run', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    const data = await res.json();
+    const elapsed = Date.now() - start;
+
+    if (data.error) {
+      output.style.color = '#ef4444';
+      output.textContent = data.error + (data.detail ? '\n' + data.detail : '');
+      status.textContent = `❌ 失败 (${elapsed}ms)`;
+      return;
+    }
+
+    let text = '';
+    if (data.compile && data.compile.stderr) text += data.compile.stderr + '\n';
+    if (data.run) {
+      if (data.run.stdout) text += data.run.stdout;
+      if (data.run.stderr) text += (text ? '\n' : '') + data.run.stderr;
+    }
+
+    const ok = data.run?.code === 0;
+    const modeTag = data.mode === 'secure' ? '🔒' : '⚡';
+    output.style.color = ok ? '#22c55e' : '#ef4444';
+    output.textContent = text || '(无输出)';
+    status.textContent = ok ? `${modeTag} ✅ 成功 (${elapsed}ms)` : `${modeTag} ❌ 退出码 ${data.run?.code} (${elapsed}ms)`;
+  } catch (err) {
+    output.style.color = '#ef4444';
+    output.textContent = '执行失败: ' + err.message;
+    status.textContent = '❌ 网络错误';
+  }
+}
+
+async function reviewPlayground() {
+  const code = document.getElementById('pgCode').value;
+  const language = document.getElementById('pgLang').value;
+  const reviewDiv = document.getElementById('pgReview');
+  const status = document.getElementById('pgStatus');
+
+  if (!code.trim()) { return; }
+
+  status.textContent = '🔍 审查中...';
+  reviewDiv.style.display = 'none';
+
+  try {
+    const res = await fetch('/api/review/code', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code, language }),
+    });
+    const data = await res.json();
+    reviewDiv.style.display = 'block';
+    reviewDiv.innerHTML = renderReview(data);
+    status.textContent = `🔍 审查完成 (得分: ${data.interview_score.score})`;
+  } catch (err) {
+    status.textContent = '❌ 审查失败';
+  }
+}
+
+function renderReview(data) {
+  const s = data.interview_score;
+  const scoreClass = s.score >= 80 ? 'high' : s.score >= 60 ? 'mid' : 'low';
+  let html = '<div class="review-panel">';
+  html += '<h4>🔍 代码审查报告</h4>';
+
+  // Score
+  html += '<div class="review-score">';
+  html += `<span class="score-num ${scoreClass}">${s.score}</span>`;
+  html += '<div>';
+  html += `<div style="font-size:13px;font-weight:600">${s.feedback[s.feedback.length-1]}</div>`;
+  html += '<div class="review-breakdown">';
+  html += `<span class="dim">正确性 ${s.breakdown.correctness}/25</span>`;
+  html += `<span class="dim">代码质量 ${s.breakdown.codeQuality}/25</span>`;
+  html += `<span class="dim">性能 ${s.breakdown.efficiency}/25</span>`;
+  html += `<span class="dim">完整性 ${s.breakdown.completeness}/25</span>`;
+  html += '</div></div></div>';
+
+  // Issues
+  const issues = data.static_analysis.issues;
+  if (issues.length > 0) {
+    html += '<div style="margin-top:12px">';
+    issues.forEach(issue => {
+      const icon = {error:'❌',warning:'⚠️',suggestion:'💡',info:'ℹ️'}[issue.type];
+      html += `<div class="review-issue ${issue.type}">`;
+      if (issue.line) html += `<span class="line-num">L${issue.line}</span>`;
+      html += `<span>${icon} ${esc(issue.message)}</span></div>`;
+    });
+    html += '</div>';
+  }
+
+  // Feedback
+  if (s.feedback.length > 1) {
+    html += '<div style="margin-top:12px;font-size:13px;color:var(--text2)">';
+    s.feedback.slice(0, -1).forEach(f => { html += `<div>• ${esc(f)}</div>`; });
+    html += '</div>';
+  }
+
+  // AI review
+  if (data.ai_review) {
+    html += '<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">';
+    html += '<h4>🤖 AI 审查意见</h4>';
+    html += `<div style="font-size:13px;white-space:pre-wrap">${marked.parse(data.ai_review)}</div>`;
+    html += '</div>';
+  } else if (!data.ai_available) {
+    html += '<div style="margin-top:8px;font-size:12px;color:var(--text2)">💡 配置 AI_BASE_URL 和 AI_API_KEY 环境变量可启用 AI 深度审查</div>';
+  }
+
+  html += '</div>';
+  return html;
+}
+
+// --- LLM Settings ---
+function showLlmSettings() {
+  loadLlmProviders();
+  clearLlmForm();
+  document.getElementById('llmModal').classList.add('show');
+}
+
+async function loadLlmProviders() {
+  const providers = await api('/api/llm');
+  const list = document.getElementById('llmList');
+  if (!providers.length) {
+    list.innerHTML = '<div style="padding:12px;color:var(--text2);font-size:13px">暂无 AI 服务配置，请添加</div>';
+    return;
+  }
+  list.innerHTML = providers.map(p => `
+    <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius);margin-bottom:6px;font-size:13px;flex-wrap:wrap">
+      <span style="font-weight:600">${esc(p.name)}</span>
+      <span class="cat-badge" style="font-size:11px">${p.type}</span>
+      <span style="color:var(--text2);font-size:12px">${esc(p.model)}</span>
+      ${p.is_default ? '<span style="color:#22c55e;font-size:11px">★ 默认</span>' : ''}
+      <span style="flex:1"></span>
+      <button class="btn" style="font-size:11px;padding:2px 8px" onclick="testLlm('${p.id}',this)">测试</button>
+      <button class="btn" style="font-size:11px;padding:2px 8px" onclick="editLlm('${p.id}')">编辑</button>
+      <button class="btn" style="font-size:11px;padding:2px 8px;color:#ef4444" onclick="deleteLlm('${p.id}')">删除</button>
+      <span class="llm-status" data-id="${p.id}" style="width:100%;font-size:11px;margin-top:2px;display:none"></span>
+    </div>
+  `).join('');
+}
+
+function toggleAzureFields() {
+  document.getElementById('azureFields').style.display =
+    document.getElementById('llmType').value === 'azure_openai' ? 'block' : 'none';
+}
+
+function clearLlmForm() {
+  document.getElementById('llmId').value = '';
+  document.getElementById('llmName').value = '';
+  document.getElementById('llmType').value = 'openai_compat';
+  document.getElementById('llmUrl').value = '';
+  document.getElementById('llmModel').value = '';
+  document.getElementById('llmKey').value = '';
+  document.getElementById('llmAzureDeploy').value = '';
+  document.getElementById('llmAzureVer').value = '2025-04-01-preview';
+  document.getElementById('llmDefault').checked = false;
+  document.getElementById('llmStatus').textContent = '';
+  toggleAzureFields();
+}
+
+async function editLlm(id) {
+  const p = await api(`/api/llm/${id}`);
+  document.getElementById('llmId').value = p.id;
+  document.getElementById('llmName').value = p.name;
+  document.getElementById('llmType').value = p.type;
+  document.getElementById('llmUrl').value = p.base_url;
+  document.getElementById('llmModel').value = p.model;
+  document.getElementById('llmKey').value = p.api_key;
+  document.getElementById('llmAzureDeploy').value = p.azure_deployment || '';
+  document.getElementById('llmAzureVer').value = p.azure_api_version || '2025-04-01-preview';
+  document.getElementById('llmDefault').checked = !!p.is_default;
+  toggleAzureFields();
+}
+
+async function saveLlmProvider() {
+  const body = {
+    id: document.getElementById('llmId').value || undefined,
+    name: document.getElementById('llmName').value,
+    type: document.getElementById('llmType').value,
+    base_url: document.getElementById('llmUrl').value,
+    model: document.getElementById('llmModel').value,
+    api_key: document.getElementById('llmKey').value,
+    azure_deployment: document.getElementById('llmAzureDeploy').value,
+    azure_api_version: document.getElementById('llmAzureVer').value,
+    is_default: document.getElementById('llmDefault').checked,
+  };
+  if (!body.name || !body.base_url || !body.api_key || !body.model) {
+    document.getElementById('llmStatus').textContent = '❌ 请填写必填字段';
+    return;
+  }
+  await api('/api/llm', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  document.getElementById('llmStatus').textContent = '✅ 已保存';
+  clearLlmForm();
+  loadLlmProviders();
+}
+
+async function testLlm(id, btn) {
+  const statusEl = document.querySelector(`.llm-status[data-id="${id}"]`);
+  if (statusEl) {
+    statusEl.style.display = 'block';
+    statusEl.style.color = 'var(--text2)';
+    statusEl.textContent = '⏳ 测试连接中...';
+  }
+  if (btn) { btn.disabled = true; btn.textContent = '测试中...'; }
+  try {
+    const res = await api(`/api/llm/${id}/test`, { method: 'POST' });
+    if (statusEl) {
+      statusEl.style.color = res.ok ? '#22c55e' : '#ef4444';
+      statusEl.textContent = res.ok ? `✅ 连接成功：${res.reply}` : `❌ 失败：${res.error}`;
+    }
+  } catch (e) {
+    if (statusEl) { statusEl.style.color = '#ef4444'; statusEl.textContent = '❌ 网络错误'; }
+  }
+  if (btn) { btn.disabled = false; btn.textContent = '测试'; }
+}
+
+async function deleteLlm(id) {
+  if (!confirm('确定删除这个 AI 服务配置？')) return;
+  await api(`/api/llm/${id}`, { method: 'DELETE' });
+  loadLlmProviders();
+}
+
+// --- Chatbot Popup ---
+let cbOpen = false;
+let cbExpanded = false;
+let cbHistory = [];
+
+function toggleChatbot() {
+  cbOpen = !cbOpen;
+  const popup = document.getElementById('chatbotPopup');
+  const fab = document.getElementById('chatbotFab');
+  const tip = document.getElementById('chatbotTip');
+  if (cbOpen) {
+    popup.style.display = 'flex';
+    fab.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+    if (tip) tip.style.display = 'none';
+    document.getElementById('cbInput').focus();
+    loadCbProvider();
+  } else {
+    if (cbExpanded) toggleCbSize();
+    popup.style.display = 'none';
+    fab.innerHTML = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect x="2" y="4" width="20" height="12" rx="2"/><path d="M6 20h12"/><path d="M12 16v4"/><circle cx="9" cy="10" r="1" fill="#fff"/><circle cx="15" cy="10" r="1" fill="#fff"/></svg>';
+  }
+}
+
+async function loadCbProvider() {
+  try {
+    const providers = await api('/api/llm');
+    const def = providers.find(p => p.is_default) || providers[0];
+    document.getElementById('cbProvider').textContent = def ? `${def.name}` : '未配置';
+  } catch { document.getElementById('cbProvider').textContent = ''; }
+}
+
+function toggleCbSize() {
+  cbExpanded = !cbExpanded;
+  const popup = document.getElementById('chatbotPopup');
+  const btn = document.getElementById('cbSizeBtn');
+  const isMobile = window.innerWidth <= 640;
+  if (cbExpanded) {
+    if (isMobile) {
+      popup.style.width = '100vw';
+      popup.style.height = '100vh';
+      popup.style.maxHeight = '100vh';
+      popup.style.bottom = '0';
+      popup.style.right = '0';
+      popup.style.borderRadius = '0';
+      popup.style.top = '0';
+      popup.style.left = '0';
+    } else {
+      popup.style.width = '700px';
+      popup.style.height = '80vh';
+      popup.style.maxHeight = '80vh';
+      popup.style.bottom = '28px';
+      popup.style.right = '28px';
+      popup.style.borderRadius = '16px';
+      popup.style.top = 'auto';
+      popup.style.left = 'auto';
+    }
+    btn.textContent = '\u22a1';
+    btn.title = '缩小';
+  } else {
+    popup.style.width = isMobile ? 'calc(100vw - 16px)' : '420px';
+    popup.style.height = isMobile ? '60vh' : '560px';
+    popup.style.maxHeight = '70vh';
+    popup.style.bottom = isMobile ? '88px' : '96px';
+    popup.style.right = isMobile ? '8px' : '28px';
+    popup.style.borderRadius = '16px';
+    popup.style.top = 'auto';
+    popup.style.left = 'auto';
+  }
+  document.getElementById('cbMessages').scrollTop = document.getElementById('cbMessages').scrollHeight;
+}
+
+// --- Drag support for chatbot popup ---
+(function initCbDrag() {
+  let dragging = false, startX, startY, startLeft, startTop;
+  document.addEventListener('mousedown', onDown);
+  document.addEventListener('touchstart', onDown, { passive: false });
+
+  function onDown(e) {
+    const header = document.getElementById('cbHeader');
+    if (!header) return;
+    // Only drag from header, not buttons
+    const t = e.target;
+    if (t.tagName === 'BUTTON' || t.closest('button')) return;
+    if (!header.contains(t)) return;
+    e.preventDefault();
+    dragging = true;
+    header.style.cursor = 'grabbing';
+    const popup = document.getElementById('chatbotPopup');
+    const rect = popup.getBoundingClientRect();
+    const pt = e.touches ? e.touches[0] : e;
+    startX = pt.clientX;
+    startY = pt.clientY;
+    // Switch to top/left positioning for drag
+    popup.style.top = rect.top + 'px';
+    popup.style.left = rect.left + 'px';
+    popup.style.bottom = 'auto';
+    popup.style.right = 'auto';
+    startLeft = rect.left;
+    startTop = rect.top;
+    popup.style.transition = 'none';
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('touchmove', onMove, { passive: false });
+    document.addEventListener('mouseup', onUp);
+    document.addEventListener('touchend', onUp);
+  }
+
+  function onMove(e) {
+    if (!dragging) return;
+    e.preventDefault();
+    const pt = e.touches ? e.touches[0] : e;
+    const dx = pt.clientX - startX;
+    const dy = pt.clientY - startY;
+    const popup = document.getElementById('chatbotPopup');
+    let newLeft = startLeft + dx;
+    let newTop = startTop + dy;
+    // Clamp to viewport
+    const w = popup.offsetWidth, h = popup.offsetHeight;
+    newLeft = Math.max(0, Math.min(window.innerWidth - w, newLeft));
+    newTop = Math.max(0, Math.min(window.innerHeight - h, newTop));
+    popup.style.left = newLeft + 'px';
+    popup.style.top = newTop + 'px';
+  }
+
+  function onUp() {
+    if (!dragging) return;
+    dragging = false;
+    const header = document.getElementById('cbHeader');
+    if (header) header.style.cursor = 'grab';
+    const popup = document.getElementById('chatbotPopup');
+    popup.style.transition = 'width .25s ease,height .25s ease';
+    document.removeEventListener('mousemove', onMove);
+    document.removeEventListener('touchmove', onMove);
+    document.removeEventListener('mouseup', onUp);
+    document.removeEventListener('touchend', onUp);
+  }
+})();
+
+function cbAddMsg(role, html, extra) {
+  const area = document.getElementById('cbMessages');
+  const div = document.createElement('div');
+  div.className = `cb-msg cb-${role}`;
+  if (role === 'ai') {
+    div.innerHTML = marked.parse(html);
+  } else {
+    div.textContent = html;
+  }
+  if (extra) div.appendChild(extra);
+  area.appendChild(div);
+  area.scrollTop = area.scrollHeight;
+  return div;
+}
+
+function cbQuick(text) {
+  document.getElementById('cbInput').value = text;
+  cbSend();
+}
+
+async function cbSend() {
+  const input = document.getElementById('cbInput');
+  const btn = document.getElementById('cbSendBtn');
+  const text = input.value.trim();
+  if (!text) return;
+
+  input.value = '';
+  input.style.height = 'auto';
+  btn.disabled = true;
+
+  cbAddMsg('user', text);
+  cbHistory.push({ role: 'user', content: text });
+
+  // Typing indicator
+  const area = document.getElementById('cbMessages');
+  const typing = document.createElement('div');
+  typing.className = 'cb-msg cb-ai';
+  typing.id = 'cbTyping';
+  typing.innerHTML = '<div class="cb-typing"><span></span><span></span><span></span></div>';
+  area.appendChild(typing);
+  area.scrollTop = area.scrollHeight;
+
+  try {
+    const res = await fetch('/api/chatbot/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: text, history: cbHistory.slice(-10) }),
+    });
+    const data = await res.json();
+    typing.remove();
+
+    if (data.error) {
+      cbAddMsg('sys', '❌ ' + data.error);
+      btn.disabled = false;
+      return;
+    }
+
+    if (data.provider) {
+      document.getElementById('cbProvider').textContent = data.provider;
+    }
+
+    let extra = null;
+    if (data.import_data && data.import_data.questions) {
+      extra = document.createElement('div');
+      extra.className = 'cb-import';
+      const qs = data.import_data.questions;
+      extra.innerHTML = `📥 检测到 ${qs.length} 道题目可导入`;
+      extra.dataset.questions = JSON.stringify(qs);
+      const ibtn = document.createElement('button');
+      ibtn.textContent = '导入题库';
+      ibtn.onclick = function() { cbImport(this); };
+      extra.appendChild(ibtn);
+    } else if (data.has_question) {
+      // AI reply contains a question but no pre-parsed data - offer smart import
+      extra = document.createElement('div');
+      extra.className = 'cb-import';
+      extra.innerHTML = `📥 检测到面试题内容`;
+      extra.dataset.rawText = data.reply;
+      const ibtn = document.createElement('button');
+      ibtn.textContent = '解析并导入题库';
+      ibtn.onclick = function() { cbSmartImport(this); };
+      extra.appendChild(ibtn);
+    }
+
+    cbAddMsg('ai', data.reply, extra);
+    cbHistory.push({ role: 'assistant', content: data.reply });
+  } catch (err) {
+    typing.remove();
+    cbAddMsg('sys', '❌ 网络错误: ' + err.message);
+  }
+
+  btn.disabled = false;
+  input.focus();
+}
+
+async function cbImport(btn) {
+  const bar = btn.closest('.cb-import');
+  const questions = JSON.parse(bar.dataset.questions);
+  btn.disabled = true;
+  btn.textContent = '导入中...';
+  try {
+    const res = await fetch('/api/chatbot/import', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ questions }),
+    });
+    const data = await res.json();
+    if (data.saved) {
+      bar.innerHTML = `✅ 已导入 ${data.count} 道题目`;
+      cbAddMsg('sys', `📥 成功导入 ${data.count} 道：${data.saved.map(s => s.title).join('、')}`);
+      loadQuestions();
+    } else {
+      bar.innerHTML = '❌ 导入失败: ' + (data.error || '未知错误');
+    }
+  } catch (err) {
+    bar.innerHTML = '❌ 导入失败: ' + err.message;
+  }
+}
+
+async function cbSmartImport(btn) {
+  const bar = btn.closest('.cb-import');
+  const rawText = bar.dataset.rawText;
+  btn.disabled = true;
+  btn.textContent = '解析中...';
+  try {
+    // Step 1: Smart parse
+    const parseRes = await fetch('/api/import/smart', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: rawText, auto_save: false }),
+    });
+    const parseData = await parseRes.json();
+    if (parseData.error) {
+      bar.innerHTML = '❌ 解析失败: ' + parseData.error;
+      return;
+    }
+    const questions = parseData.parsed;
+    if (!questions || !questions.length) {
+      bar.innerHTML = '❌ 未解析到题目';
+      return;
+    }
+    // Step 2: Import
+    btn.textContent = `导入 ${questions.length} 道题...`;
+    const importRes = await fetch('/api/chatbot/import', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ questions }),
+    });
+    const importData = await importRes.json();
+    if (importData.saved) {
+      bar.innerHTML = `✅ 已导入 ${importData.count} 道题目`;
+      cbAddMsg('sys', `📥 成功导入 ${importData.count} 道：${importData.saved.map(s => s.title).join('、')}`);
+      loadQuestions();
+    } else {
+      bar.innerHTML = '❌ 导入失败: ' + (importData.error || '未知错误');
+    }
+  } catch (err) {
+    bar.innerHTML = '❌ 失败: ' + err.message;
+  }
+}
+
+// Tab key support in playground
+document.addEventListener('keydown', (e) => {
+  if (e.target.id === 'pgCode' && e.key === 'Tab') {
+    e.preventDefault();
+    const ta = e.target;
+    const start = ta.selectionStart;
+    ta.value = ta.value.substring(0, start) + '    ' + ta.value.substring(ta.selectionEnd);
+    ta.selectionStart = ta.selectionEnd = start + 4;
+  }
+  // Ctrl+Enter to run in playground
+  if (e.target.id === 'pgCode' && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+    e.preventDefault();
+    runPlayground();
+  }
+});
+
+// --- Code Runner ---
+const RUNNABLE_LANGS = ['python','python3','javascript','js','typescript','ts','java','go','golang','php','rust','c','cpp','c++','bash','shell','ruby','sql'];
+
+function addRunButtons() {
+  const container = document.getElementById('detailContent');
+  const pres = container.querySelectorAll('pre');
+  pres.forEach((pre, idx) => {
+    const code = pre.querySelector('code');
+    if (!code) return;
+    // Detect language from class like "language-python"
+    const cls = Array.from(code.classList).find(c => c.startsWith('language-'));
+    const lang = cls ? cls.replace('language-', '') : '';
+    if (!lang || !RUNNABLE_LANGS.includes(lang.toLowerCase())) return;
+
+    // Wrap in runner container
+    const wrapper = document.createElement('div');
+    wrapper.className = 'code-runner';
+    wrapper.dataset.lang = lang;
+    wrapper.dataset.idx = idx;
+    pre.parentNode.insertBefore(wrapper, pre);
+    wrapper.appendChild(pre);
+
+    // Add run button
+    const btn = document.createElement('button');
+    btn.className = 'run-btn';
+    btn.textContent = '\u25b6 \u8fd0\u884c';
+    btn.onclick = (e) => { e.stopPropagation(); runCode(wrapper, code.textContent, lang); };
+    wrapper.insertBefore(btn, pre);
+  });
+}
+
+async function runCode(wrapper, code, language) {
+  const btn = wrapper.querySelector('.run-btn');
+  let output = wrapper.querySelector('.run-output');
+  if (!output) {
+    output = document.createElement('div');
+    output.className = 'run-output';
+    wrapper.appendChild(output);
+  }
+
+  btn.disabled = true;
+  btn.textContent = '\u23f3 \u8fd0\u884c\u4e2d...';
+  output.className = 'run-output';
+  output.textContent = '';
+
+  try {
+    const res = await fetch('/api/sandbox/run', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code, language }),
+    });
+    const data = await res.json();
+
+    if (data.error) {
+      output.className = 'run-output error';
+      output.textContent = data.error + (data.detail ? '\n' + data.detail : '');
+      return;
+    }
+
+    let text = '';
+    if (data.compile && data.compile.stderr) {
+      text += '=== \u7f16\u8bd1\u9519\u8bef ===\n' + data.compile.stderr + '\n';
+    }
+    if (data.run) {
+      if (data.run.stdout) text += data.run.stdout;
+      if (data.run.stderr) text += (text ? '\n' : '') + data.run.stderr;
+      if (data.run.signal) text += '\n[Signal: ' + data.run.signal + ']';
+    }
+
+    const hasError = (data.run?.code !== 0) || (data.compile?.code !== 0 && data.compile?.code !== undefined);
+    output.className = 'run-output ' + (hasError ? 'error' : 'success');
+    output.textContent = text || '(\u65e0\u8f93\u51fa)';
+  } catch (err) {
+    output.className = 'run-output error';
+    output.textContent = '\u6267\u884c\u5931\u8d25: ' + err.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '\u25b6 \u8fd0\u884c';
+  }
+}
+
+// Close modals on Escape or backdrop click
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.show').forEach(m => m.classList.remove('show')); });
+document.querySelectorAll('.modal-overlay').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.remove('show'); }));
+
+init();
+</script>
+<!-- Floating Chatbot Button -->
+<div id="chatbotFab" onclick="toggleChatbot()" title="智能面试助手" style="
+  position:fixed;bottom:28px;right:28px;z-index:999;
+  width:56px;height:56px;border-radius:50%;
+  background:linear-gradient(135deg,#6366f1,#3b82f6);
+  box-shadow:0 4px 20px rgba(59,130,246,.4);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;
+  transition:transform .2s,box-shadow .2s;
+  animation:fabPulse 2s ease-in-out infinite;
+">
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 8V4H8"/><rect x="2" y="4" width="20" height="12" rx="2"/>
+    <path d="M6 20h12"/><path d="M12 16v4"/>
+    <circle cx="9" cy="10" r="1" fill="#fff"/><circle cx="15" cy="10" r="1" fill="#fff"/>
+  </svg>
+</div>
+<div id="chatbotTip" style="
+  position:fixed;bottom:92px;right:24px;z-index:999;
+  background:var(--card);color:var(--text);font-size:13px;
+  padding:8px 14px;border-radius:12px 12px 4px 12px;
+  box-shadow:0 2px 12px rgba(0,0,0,.12);
+  animation:tipFade 6s ease-in-out forwards;
+  pointer-events:none;
+">👋 有面试题想问我吗？</div>
+
+<!-- Chatbot Popup Window -->
+<div id="chatbotPopup" style="
+  display:none;position:fixed;bottom:96px;right:28px;z-index:1000;
+  width:420px;height:560px;max-height:70vh;
+  background:var(--card);border-radius:16px;
+  box-shadow:0 8px 40px rgba(0,0,0,.18);
+  flex-direction:column;overflow:hidden;
+  border:1px solid var(--border);
+  animation:popupSlide .25s ease-out;
+  transition:width .25s ease,height .25s ease,bottom .25s ease;
+">
+  <div id="cbHeader" style="padding:12px 16px;background:linear-gradient(135deg,#6366f1,#3b82f6);color:#fff;display:flex;align-items:center;gap:10px;flex-shrink:0;cursor:grab;user-select:none">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 8V4H8"/><rect x="2" y="4" width="20" height="12" rx="2"/>
+      <path d="M6 20h12"/><path d="M12 16v4"/>
+      <circle cx="9" cy="10" r="1" fill="#fff"/><circle cx="15" cy="10" r="1" fill="#fff"/>
+    </svg>
+    <span style="font-weight:600;font-size:15px">面试助手</span>
+    <span id="cbProvider" style="font-size:11px;opacity:.8;margin-left:auto"></span>
+    <button onclick="toggleCbSize()" id="cbSizeBtn" title="放大/缩小" style="background:none;border:none;color:#fff;font-size:16px;cursor:pointer;padding:0 4px;line-height:1;opacity:.8">⛶</button>
+    <button onclick="toggleChatbot()" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;padding:0 4px;line-height:1">&times;</button>
+  </div>
+  <div style="padding:6px 12px;display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--border);flex-shrink:0">
+    <button class="cb-quick" onclick="cbQuick('出一道 Python 中级面试题')">🐍 Python</button>
+    <button class="cb-quick" onclick="cbQuick('出一道 Java Spring 面试题')">☕ Java</button>
+    <button class="cb-quick" onclick="cbQuick('出一道 Redis 高频面试题')">🔴 Redis</button>
+    <button class="cb-quick" onclick="cbQuick('出一道 Vue 前端面试题')">💚 Vue</button>
+    <button class="cb-quick" onclick="cbQuick('出一道系统设计面试题')">🏗️ 设计</button>
+    <button class="cb-quick" onclick="cbQuick('出一道 Docker/K8s 面试题')">🐳 Docker</button>
+  </div>
+  <div id="cbMessages" style="flex:1;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:10px">
+    <div class="cb-msg cb-sys">👋 你好！我是面试助手。发面试题让我导入题库、让我出题、提交代码让我审查、或问任何技术问题。</div>
+  </div>
+  <div style="padding:10px 12px;border-top:1px solid var(--border);display:flex;gap:8px;flex-shrink:0">
+    <textarea id="cbInput" placeholder="输入面试题、技术问题、或代码..." rows="1" style="
+      flex:1;padding:8px 12px;border:1px solid var(--border);border-radius:8px;
+      background:var(--bg);color:var(--text);font-size:13px;resize:none;
+      min-height:38px;max-height:100px;font-family:inherit;outline:none;
+    " onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();cbSend()}"
+       oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,100)+'px'"></textarea>
+    <button id="cbSendBtn" onclick="cbSend()" style="
+      padding:8px 16px;border-radius:8px;border:none;
+      background:linear-gradient(135deg,#6366f1,#3b82f6);color:#fff;
+      font-size:13px;cursor:pointer;white-space:nowrap;align-self:flex-end;
+    ">发送</button>
+  </div>
+</div>
+
+<style>
+@keyframes fabPulse{0%,100%{box-shadow:0 4px 20px rgba(59,130,246,.4)}50%{box-shadow:0 4px 30px rgba(99,102,241,.6)}}
+#chatbotFab:hover{transform:scale(1.1);box-shadow:0 6px 28px rgba(59,130,246,.5);animation:none}
+@keyframes tipFade{0%{opacity:0;transform:translateY(8px)}10%{opacity:1;transform:translateY(0)}80%{opacity:1}100%{opacity:0}}
+@keyframes popupSlide{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.cb-quick{padding:3px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text2);font-size:11px;cursor:pointer;transition:all .15s}
+.cb-quick:hover{border-color:var(--primary);color:var(--primary)}
+.cb-msg{padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.6;word-break:break-word;max-width:88%}
+.cb-msg.cb-user{align-self:flex-end;background:linear-gradient(135deg,#6366f1,#3b82f6);color:#fff;border-bottom-right-radius:4px}
+.cb-msg.cb-ai{align-self:flex-start;background:var(--bg);border:1px solid var(--border);border-bottom-left-radius:4px}
+.cb-msg.cb-ai pre{background:var(--card);padding:6px 10px;border-radius:4px;overflow-x:auto;font-size:12px;margin:6px 0}
+.cb-msg.cb-ai code{font-size:12px}
+.cb-msg.cb-sys{align-self:center;background:transparent;color:var(--text2);font-size:12px;padding:4px;max-width:100%}
+.cb-import{margin-top:6px;padding:6px 10px;background:var(--card);border-radius:8px;border:1px dashed var(--primary);font-size:11px;display:flex;align-items:center;gap:6px}
+.cb-import button{padding:3px 10px;border-radius:4px;border:none;background:var(--primary);color:#fff;font-size:11px;cursor:pointer}
+.cb-typing{display:inline-flex;gap:4px;padding:4px 0}
+.cb-typing span{width:5px;height:5px;border-radius:50%;background:var(--text2);animation:cbBounce .6s infinite alternate}
+.cb-typing span:nth-child(2){animation-delay:.2s}
+.cb-typing span:nth-child(3){animation-delay:.4s}
+@keyframes cbBounce{to{opacity:.3;transform:translateY(-3px)}}
+@media(max-width:480px){#chatbotPopup{width:calc(100vw - 16px);right:8px;bottom:88px;height:60vh}}
+</style>
+</body>
+</html>
